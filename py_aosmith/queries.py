@@ -8,9 +8,7 @@ query devices($forceUpdate: Boolean, $junctionIds: [String]) {
         junctionId
         name
         serial
-        install {
-            location
-        }
+        location
         data {
             __typename
             temperatureSetpoint
@@ -121,34 +119,19 @@ query devices($forceUpdate: Boolean, $junctionIds: [String]) {
       connectors
     }
     id
-    install {
-      address
-      city
-      country
-      date
-      email
-      group
-      location
-      phone
-      postalCode
-      professional
-      registeredOwner
-      registrationDate
-      state
-    }
-    isRegistered
     junctionId
     lastUpdate
     model
     name
+    location
     permissions
-    productId
     serial
     users {
       contactId
       email
       firstName
       isSelf
+      isInvite
       lastName
       permissions
     }

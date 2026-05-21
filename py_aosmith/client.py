@@ -32,8 +32,8 @@ from .queries import (
     ENERGY_USE_DATA_GRAPHQL_QUERY
 )
 
-API_BASE_URL = "https://r1.wh8.co"
-APP_VERSION = "14.0.0"
+API_BASE_URL = "https://r2.wh8.co"
+APP_VERSION = "14.1.0"
 USER_AGENT = "okhttp/4.12.0"
 
 MAX_RETRIES = 2
@@ -43,7 +43,7 @@ TIMEOUT = aiohttp.ClientTimeout(total=20)
 logger = logging.getLogger(__name__)
 
 def build_passcode(email: str, password: str) -> str:
-    data = {'email': email, 'password': password}
+    data = {'email': email, 'password': password, 'locale': 'en'}
     json_string = json.dumps(data)
     url_encoded = urllib.parse.quote(json_string)
     base64_encoded = base64.b64encode(url_encoded.encode()).decode('utf-8')
@@ -141,7 +141,7 @@ def map_device_dict_to_device(device_dict: dict[str, Any]) -> Device:
     else:
         raise AOSmithUnknownException("Unknown device type")
 
-    required_keys = ["brand", "model", "dsn", "junctionId", "name", "serial", "install", "data"]
+    required_keys = ["brand", "model", "dsn", "junctionId", "name", "serial", "location", "data"]
     if not all(key in device_dict for key in required_keys):
         raise AOSmithUnknownException("Missing required keys")
 
@@ -157,7 +157,7 @@ def map_device_dict_to_device(device_dict: dict[str, Any]) -> Device:
         junction_id=device_dict["junctionId"],
         name=device_dict["name"],
         serial=device_dict["serial"],
-        install_location=device_dict["install"]["location"],
+        install_location=device_dict["location"],
         supported_modes=list(map(map_mode_dict_to_operation_mode, device_dict["data"]["modes"])),
         supports_hot_water_plus=device_type_supports_hot_water_plus(device_type),
         status=DeviceStatus(
