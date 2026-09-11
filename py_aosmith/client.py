@@ -385,7 +385,13 @@ class AOSmithAPIClient:
                 True
             )
         except AOSmithEnergyUsageDataUnavailableException:
-            return EnergyUseData(lifetime_kwh=0, history=[])
+            # The API responds with "No data to display at this time." when a
+            # device has no energy usage data (e.g. a newly installed water
+            # heater) or when the data is temporarily unavailable. Return None
+            # rather than 0 kWh, since consumers such as Home Assistant treat a
+            # drop to zero as a meter reset and would then count the entire
+            # lifetime total as new consumption.
+            return EnergyUseData(lifetime_kwh=None, history=[])
 
         energy_use_data_dict = response.get("data", {}).get("getEnergyUseData")
         if energy_use_data_dict is None:

@@ -65,5 +65,6 @@ class EnergyUseHistoryEntry:
 
 @dataclass(frozen=True)
 class EnergyUseData:
-    lifetime_kwh: float
+    lifetime_kwh: float | None
+    """Lifetime energy usage in kWh, or None if no data is available."""
     history: list[EnergyUseHistoryEntry]

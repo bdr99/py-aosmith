@@ -202,6 +202,9 @@ await client.get_energy_use_data(junction_id)
 
 Gets energy use history data from the water heater.
 
+`lifetime_kwh` is `None` when no energy usage data is available, for example on
+a newly installed water heater or when the data is temporarily unavailable.
+
 ### Parameters
 
 | Parameter | Description |
