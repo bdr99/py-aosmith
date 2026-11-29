@@ -232,6 +232,15 @@ class AOSmithAPIClient:
         self,
         query: str,
         variables: dict[str, Any],
+        login_required: bool
+    ) -> dict[str, Any]:
+        return await self.__send_graphql_query_once(query, variables, login_required)
+
+    # No retry here: login and the 401 re-send already run inside a retried call.
+    async def __send_graphql_query_once(
+        self,
+        query: str,
+        variables: dict[str, Any],
         login_required: bool,
         retrying_after_login: bool = False
     ) -> dict[str, Any]:
@@ -277,7 +286,7 @@ class AOSmithAPIClient:
                 raise AOSmithUnknownException("Received status code 401 after logging in")
             logger.debug("Access token may be expired - trying to log in again")
             await self.__login()
-            return await self.__send_graphql_query(query, variables, login_required, retrying_after_login=True)
+            return await self.__send_graphql_query_once(query, variables, login_required, retrying_after_login=True)
         elif response.status != 200:
             raise AOSmithUnknownException(f"Received status code {response.status}")
 
@@ -303,7 +312,7 @@ class AOSmithAPIClient:
     async def __login(self) -> None:
         passcode = build_passcode(self.email, self.password)
 
-        response = await self.__send_graphql_query(
+        response = await self.__send_graphql_query_once(
             "query login($passcode: String) { login(passcode: $passcode) { user { tokens { accessToken idToken refreshToken } } } }",
             {
                 "passcode": passcode
